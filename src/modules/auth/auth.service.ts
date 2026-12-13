@@ -1,11 +1,9 @@
 import bcrypt from "bcryptjs";
-import { Prisma } from "@prisma/client";
 
 import prisma from "../../config/prisma.js";
 import { RegisterInput } from "./auth.schema.js";
 
 export const registerUser = async (input: RegisterInput) => {
-
     const hashedPassword = await bcrypt.hash(input.password, 12);
 
     try {
@@ -28,10 +26,11 @@ export const registerUser = async (input: RegisterInput) => {
         return user;
 
     } catch (error) {
-
         if (
-            error instanceof Prisma.PrismaClientKnownRequestError &&
-            error.code === "P2002"
+            typeof error === "object" &&
+            error !== null &&
+            "code" in error &&
+            (error as { code?: string }).code === "P2002"
         ) {
             throw new Error("EMAIL_ALREADY_EXISTS");
         }

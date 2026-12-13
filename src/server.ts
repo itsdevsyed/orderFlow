@@ -1,4 +1,5 @@
 import "dotenv/config";
+import './otel';
 
 import type { Server } from "node:http";
 
