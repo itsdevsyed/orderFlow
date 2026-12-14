@@ -1,35 +1,71 @@
+
 apiVersion: v1
+
 kind: ConfigMap
+
 metadata:
+
   name: otel-collector-config
+
   namespace: orderflow
+
 data:
+
   config.yaml: |
+
     receivers:
+
       otlp:
+
         protocols:
+
           grpc: { endpoint: 0.0.0.0:4317 }
+
           http: { endpoint: 0.0.0.0:4318 }
+
     processors:
+
       batch: {}
+
     exporters:
+
       debug:
+
         verbosity: basic
+
       otlphttp/grafana:
-        endpoint: https://otlp-gateway-prod-XX.grafana.net/otlp
+
+        endpoint: https://otlp-gateway-prod-ap-south-1.grafana.net/otlp
+
         headers:
-          authorization: "Basic <BASE64>"
+
+          authorization: 'Basic MTk2MzQ5OTpnbGNfZXlKdklqb2lNakF5TkRjeU9TSXNJbTRpT2lKdmNtUmxjbVpzYjNjaUxDSnJJam9pVkdwM01sb3pOekUxTWpaWVNITjVPVTFQZW1KRk5qVnRJaXdpYlNJNmV5SnlJam9pY0hKdlpDMWhjQzF6YjNWMGFDMHhJbjE5'
+
     service:
+
       pipelines:
+
         traces:
+
           receivers: [otlp]
+
           processors: [batch]
+
           exporters: [debug, otlphttp/grafana]
+
         metrics:
+
           receivers: [otlp]
+
           processors: [batch]
+
           exporters: [otlphttp/grafana]
+
         logs:
+
           receivers: [otlp]
+
           processors: [batch]
-          exporters: [otlphttp/grafana]
+
+          exporters: [debug, otlphttp/grafana]
+
